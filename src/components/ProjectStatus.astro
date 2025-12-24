@@ -1,0 +1,83 @@
+---
+import type { GameProject } from '@/types';
+
+export interface Props {
+  project: GameProject;
+}
+
+const { project } = Astro.props;
+const { metadata } = project;
+const progress = metadata.progress_percentage || 0;
+const statusColor = metadata.generation_status?.key === 'completed' ? 'green' : 
+                   metadata.generation_status?.key === 'generating' ? 'blue' : 'gray';
+---
+
+<section class="card">
+  <div class="flex items-start justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-bold mb-2">{metadata.project_name}</h2>
+      <div class="flex items-center space-x-4">
+        <span class={`badge status-${metadata.generation_status?.key}`}>
+          {metadata.generation_status?.value || 'Unknown'}
+        </span>
+        <span class="text-sm text-gray-400">
+          {metadata.genre?.value} • {metadata.complexity_level?.value}
+        </span>
+      </div>
+    </div>
+    {metadata.preview_image && (
+      <img 
+        src={`${metadata.preview_image.imgix_url}?w=200&h=120&fit=crop&auto=format,compress`}
+        alt={metadata.project_name}
+        class="w-48 h-28 object-cover rounded-lg"
+      />
+    )}
+  </div>
+  
+  {metadata.user_prompt && (
+    <div class="mb-6">
+      <h3 class="text-sm font-medium text-gray-400 mb-2">User Prompt</h3>
+      <div class="prose prose-invert max-w-none text-sm" set:html={metadata.user_prompt} />
+    </div>
+  )}
+  
+  <div class="space-y-4">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium">Generation Progress</span>
+        <span class="text-sm font-bold text-primary">{progress}%</span>
+      </div>
+      <div class="w-full bg-gray-800 rounded-full h-3">
+        <div 
+          class={`bg-${statusColor}-500 h-3 rounded-full transition-all duration-500`}
+          style={`width: ${progress}%`}
+        />
+      </div>
+    </div>
+    
+    {metadata.estimated_completion && (
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-gray-400">Estimated Completion</span>
+        <span class="text-white font-medium">{metadata.estimated_completion}</span>
+      </div>
+    )}
+    
+    {metadata.active_agents && metadata.active_agents.length > 0 && (
+      <div>
+        <span class="text-sm text-gray-400 block mb-2">Active Agents</span>
+        <div class="flex -space-x-2">
+          {metadata.active_agents.map(agent => (
+            agent.metadata.avatar && (
+              <img
+                src={`${agent.metadata.avatar.imgix_url}?w=40&h=40&fit=crop&auto=format,compress`}
+                alt={agent.metadata.agent_name}
+                class="w-10 h-10 rounded-full border-2 border-dark-card"
+                title={agent.metadata.agent_name}
+              />
+            )
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

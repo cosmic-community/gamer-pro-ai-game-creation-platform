@@ -1,0 +1,74 @@
+---
+import type { ProjectTask } from '@/types';
+
+export interface Props {
+  task: ProjectTask;
+}
+
+const { task } = Astro.props;
+const { metadata } = task;
+const progress = metadata.progress_percentage || 0;
+---
+
+<div class="card">
+  <div class="flex items-start justify-between mb-4">
+    <div class="flex-1">
+      <h3 class="text-lg font-bold mb-2">{metadata.task_name}</h3>
+      <div class="flex items-center space-x-2 mb-3">
+        <span class={`badge status-${metadata.status?.key}`}>
+          {metadata.status?.value || 'Unknown'}
+        </span>
+        <span class={`text-xs px-2 py-1 rounded-full ${
+          metadata.priority?.key === 'critical' ? 'bg-red-500/20 text-red-400' :
+          metadata.priority?.key === 'high' ? 'bg-orange-500/20 text-orange-400' :
+          metadata.priority?.key === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
+          'bg-gray-500/20 text-gray-400'
+        }`}>
+          {metadata.priority?.value}
+        </span>
+      </div>
+    </div>
+    <span class="text-xs px-2 py-1 bg-gray-800 rounded text-gray-400">
+      {metadata.task_type?.value}
+    </span>
+  </div>
+  
+  {metadata.task_description && (
+    <p class="text-sm text-gray-300 mb-4">{metadata.task_description}</p>
+  )}
+  
+  <div class="space-y-4">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs text-gray-400">Progress</span>
+        <span class="text-xs font-medium text-primary">{progress}%</span>
+      </div>
+      <div class="w-full bg-gray-800 rounded-full h-2">
+        <div 
+          class="bg-primary h-2 rounded-full transition-all duration-500"
+          style={`width: ${progress}%`}
+        />
+      </div>
+    </div>
+    
+    <div class="flex items-center justify-between text-sm">
+      {metadata.assigned_agent && typeof metadata.assigned_agent === 'object' && (
+        <div class="flex items-center space-x-2">
+          <span class="text-xs text-gray-400">Assigned to:</span>
+          <span class="text-xs font-medium text-white">{metadata.assigned_agent.metadata.agent_name}</span>
+        </div>
+      )}
+      {metadata.estimated_duration && (
+        <span class="text-xs text-gray-400">{metadata.estimated_duration}</span>
+      )}
+    </div>
+    
+    {metadata.dependencies && metadata.dependencies.length > 0 && (
+      <div>
+        <span class="text-xs text-gray-400 block mb-2">
+          Dependencies: {metadata.dependencies.length}
+        </span>
+      </div>
+    )}
+  </div>
+</div>

@@ -1,0 +1,23 @@
+---
+import type { AIAgent } from '@/types';
+import AIAgentCard from './AIAgentCard.astro';
+
+export interface Props {
+  agents: AIAgent[];
+}
+
+const { agents } = Astro.props;
+---
+
+<section class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold mb-2">AI Agents</h2>
+    <p class="text-gray-400">Specialized agents working in parallel to create your game</p>
+  </div>
+  
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    {agents.map(agent => (
+      <AIAgentCard agent={agent} />
+    ))}
+  </div>
+</section>

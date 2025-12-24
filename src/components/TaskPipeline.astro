@@ -1,0 +1,31 @@
+---
+import type { ProjectTask } from '@/types';
+import TaskCard from './TaskCard.astro';
+
+export interface Props {
+  tasks: ProjectTask[];
+}
+
+const { tasks } = Astro.props;
+
+// Sort tasks by status priority
+const statusOrder = { completed: 0, in_progress: 1, queued: 2, blocked: 3, failed: 4 };
+const sortedTasks = [...tasks].sort((a, b) => {
+  const statusA = statusOrder[a.metadata.status?.key as keyof typeof statusOrder] ?? 999;
+  const statusB = statusOrder[b.metadata.status?.key as keyof typeof statusOrder] ?? 999;
+  return statusA - statusB;
+});
+---
+
+<section class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold mb-2">Task Pipeline</h2>
+    <p class="text-gray-400">Active and queued tasks with dependencies</p>
+  </div>
+  
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    {sortedTasks.map(task => (
+      <TaskCard task={task} />
+    ))}
+  </div>
+</section>

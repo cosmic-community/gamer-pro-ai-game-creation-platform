@@ -1,0 +1,23 @@
+---
+import type { GameTemplate } from '@/types';
+import TemplateCard from './TemplateCard.astro';
+
+export interface Props {
+  templates: GameTemplate[];
+}
+
+const { templates } = Astro.props;
+---
+
+<section class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold mb-2">Game Templates</h2>
+    <p class="text-gray-400">Pre-configured templates to jumpstart your game creation</p>
+  </div>
+  
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {templates.map(template => (
+      <TemplateCard template={template} />
+    ))}
+  </div>
+</section>

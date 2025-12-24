@@ -1,0 +1,69 @@
+---
+import type { AIAgent } from '@/types';
+
+export interface Props {
+  agent: AIAgent;
+}
+
+const { agent } = Astro.props;
+const { metadata } = agent;
+---
+
+<div class="card hover:border-primary/50 transition-colors duration-200">
+  <div class="flex items-start justify-between mb-4">
+    {metadata.avatar && (
+      <img
+        src={`${metadata.avatar.imgix_url}?w=80&h=80&fit=crop&auto=format,compress`}
+        alt={metadata.agent_name}
+        class="w-16 h-16 rounded-lg object-cover"
+      />
+    )}
+    <span class={`badge status-${metadata.status?.key}`}>
+      {metadata.status?.value || 'Unknown'}
+    </span>
+  </div>
+  
+  <h3 class="text-lg font-bold mb-1">{metadata.agent_name}</h3>
+  <p class="text-sm text-gray-400 mb-4">{metadata.specialization?.value}</p>
+  
+  {metadata.description && (
+    <p class="text-sm text-gray-300 mb-4 line-clamp-3">{metadata.description}</p>
+  )}
+  
+  <div class="space-y-3 pt-4 border-t border-gray-800">
+    {metadata.performance_rating !== undefined && (
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-gray-400">Performance</span>
+        <div class="flex items-center space-x-2">
+          <div class="w-24 bg-gray-800 rounded-full h-2">
+            <div 
+              class="bg-primary h-2 rounded-full"
+              style={`width: ${metadata.performance_rating}%`}
+            />
+          </div>
+          <span class="font-medium text-primary">{metadata.performance_rating}%</span>
+        </div>
+      </div>
+    )}
+    
+    {metadata.tasks_completed !== undefined && (
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-gray-400">Tasks Completed</span>
+        <span class="font-medium text-white">{metadata.tasks_completed}</span>
+      </div>
+    )}
+    
+    {metadata.capabilities && metadata.capabilities.length > 0 && (
+      <div>
+        <span class="text-xs text-gray-400 block mb-2">Capabilities</span>
+        <div class="flex flex-wrap gap-1">
+          {metadata.capabilities.slice(0, 3).map(capability => (
+            <span class="text-xs px-2 py-1 bg-gray-800 rounded-full text-gray-300">
+              {capability}
+            </span>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</div>

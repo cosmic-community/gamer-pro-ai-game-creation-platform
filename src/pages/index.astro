@@ -1,0 +1,40 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import ProjectStatus from '@/components/ProjectStatus.astro';
+import AIAgentGrid from '@/components/AIAgentGrid.astro';
+import TaskPipeline from '@/components/TaskPipeline.astro';
+import FileExplorer from '@/components/FileExplorer.astro';
+import TemplateGallery from '@/components/TemplateGallery.astro';
+import { getGameProjects, getAIAgents, getProjectTasks, getGameFiles, getGameTemplates } from '@/lib/cosmic';
+
+const [projects, agents, tasks, files, templates] = await Promise.all([
+  getGameProjects(),
+  getAIAgents(),
+  getProjectTasks(),
+  getGameFiles(),
+  getGameTemplates()
+]);
+
+const activeProject = projects[0];
+---
+
+<Layout title="Gamer Pro - AI Game Creation Platform">
+  <Header />
+  
+  <main class="min-h-screen bg-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {activeProject && (
+        <ProjectStatus project={activeProject} />
+      )}
+      
+      <AIAgentGrid agents={agents} />
+      
+      <TaskPipeline tasks={tasks} />
+      
+      <FileExplorer files={files} />
+      
+      <TemplateGallery templates={templates} />
+    </div>
+  </main>
+</Layout>

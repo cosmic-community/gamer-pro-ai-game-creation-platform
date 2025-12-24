@@ -1,0 +1,94 @@
+---
+import type { GameFile } from '@/types';
+
+export interface Props {
+  files: GameFile[];
+}
+
+const { files } = Astro.props;
+
+// Group files by category
+const groupedFiles: Record<string, GameFile[]> = {};
+files.forEach(file => {
+  const category = file.metadata.file_category?.value || 'Other';
+  if (!groupedFiles[category]) {
+    groupedFiles[category] = [];
+  }
+  groupedFiles[category].push(file);
+});
+
+const categoryOrder = ['Code (C#, JavaScript, etc.)', 'Sprite/Texture', '3D Model', 'Audio', 'Animation', 'UI Element', 'Level/Map', 'Data File', 'Other'];
+---
+
+<section class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold mb-2">Generated Files</h2>
+    <p class="text-gray-400">Files created by AI agents organized by type</p>
+  </div>
+  
+  <div class="card">
+    <div class="space-y-6">
+      {categoryOrder
+        .filter(categoryKey => {
+          const categoryFiles = groupedFiles[categoryKey];
+          return categoryFiles && categoryFiles.length > 0;
+        })
+        .map(categoryKey => {
+          const categoryFiles = groupedFiles[categoryKey];
+          
+          if (!categoryFiles || categoryFiles.length === 0) {
+            return null;
+          }
+          
+          return (
+            <div key={categoryKey}>
+              <h3 class="text-lg font-bold mb-4 flex items-center">
+                <span class="text-primary mr-2">
+                  {categoryKey === 'Code (C#, JavaScript, etc.)' ? '📄' :
+                   categoryKey === 'Sprite/Texture' ? '🎨' :
+                   categoryKey === '3D Model' ? '🗿' :
+                   categoryKey === 'Audio' ? '🎵' :
+                   categoryKey === 'Animation' ? '🎬' :
+                   categoryKey === 'UI Element' ? '🖥️' :
+                   categoryKey === 'Level/Map' ? '🗺️' :
+                   categoryKey === 'Data File' ? '📊' : '📁'}
+                </span>
+                {categoryKey}
+                <span class="ml-2 text-sm text-gray-400">({categoryFiles.length})</span>
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {categoryFiles.map(file => (
+                  <div class="border border-gray-800 rounded-lg p-4 hover:border-primary/50 transition-colors">
+                    <div class="flex items-start justify-between mb-2">
+                      <div class="flex-1">
+                        <h4 class="font-medium text-white mb-1">{file.metadata.file_name}</h4>
+                        {file.metadata.file_path && (
+                          <p class="text-xs text-gray-400 font-mono">{file.metadata.file_path}</p>
+                        )}
+                      </div>
+                      <span class="text-xs px-2 py-1 bg-gray-800 rounded text-gray-400">
+                        {file.metadata.file_type?.value}
+                      </span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between text-xs text-gray-400 mt-3 pt-3 border-t border-gray-800">
+                      {file.metadata.file_size && (
+                        <span>{file.metadata.file_size}</span>
+                      )}
+                      {file.metadata.version && (
+                        <span>v{file.metadata.version}</span>
+                      )}
+                      {file.metadata.generated_by && (
+                        <span class="text-primary">{file.metadata.generated_by.metadata.agent_name}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+    </div>
+  </div>
+</section>
